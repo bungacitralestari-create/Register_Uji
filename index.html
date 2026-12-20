@@ -1,0 +1,260 @@
+<title>Register Uji G14 Belajar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Prototipe register uji perangkat lunak untuk 56 kandidat uji aplikasi TETIBA. Pengguna memfilter kandidat, mencatat hasil aktual dan bukti, dan melihat status serta riwayatnya. Tampilan netral abu-abu dan biru, mirip tabel kerja atau test management sederhana. Dibuat oleh kelompok G14 Belajar.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: ringkasan tiga angka di atas, filter, lalu tabel register yang bisa diisi. Satu aksen biru; amber hanya untuk HOLD. */
+:root{
+  --bg:#F2F4F7; --card:#FFFFFF; --ink:#1D2430; --muted:#5B6472; --line:#D5D8DE; --head:#ECEEF2;
+  --accent:#1F4E79; --accent-ink:#FFFFFF; --chip:#E8EAEE; --chip-ink:#3B4452; --chip-line:#C3C8D1;
+  --hold:#FFF1D6; --hold-ink:#7A4E00; --hold-line:#E5C27A; --done:#DCE9F5; --done-ink:#173B5C; --done-line:#9FBFDD;
+  --warn:#F6E3E0; --warn-ink:#7A2418; --focus:#1F4E79;
+  --bar:#17202B; --bar-ink:#FFFFFF; --bar-muted:#B7C0CC; --sel:#EAF1F8; --display:'Space Grotesk','Inter',system-ui,sans-serif;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14171C; --card:#1C2027; --ink:#E7E9ED; --muted:#A1A9B5; --line:#363C47; --head:#242A33;
+  --accent:#7FB0DE; --accent-ink:#0F1A26; --chip:#2A303A; --chip-ink:#C9CED6; --chip-line:#434B58;
+  --hold:#3A2D10; --hold-ink:#F0C877; --hold-line:#6E5420; --done:#1D3247; --done-ink:#BCD7F0; --done-line:#35597C;
+  --warn:#3B1D19; --warn-ink:#F2B5AB; --focus:#7FB0DE; --bar:#0E1218; --sel:#1A2A3A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14171C; --card:#1C2027; --ink:#E7E9ED; --muted:#A1A9B5; --line:#363C47; --head:#242A33;
+  --accent:#7FB0DE; --accent-ink:#0F1A26; --chip:#2A303A; --chip-ink:#C9CED6; --chip-line:#434B58;
+  --hold:#3A2D10; --hold-ink:#F0C877; --hold-line:#6E5420; --done:#1D3247; --done-ink:#BCD7F0; --done-line:#35597C;
+  --warn:#3B1D19; --warn-ink:#F2B5AB; --focus:#7FB0DE; --bar:#0E1218; --sel:#1A2A3A; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
+h1{margin:2px 0 0;font-size:clamp(22px,3.4vw,30px);line-height:1.2;font-weight:700;text-wrap:balance}
+.sim{display:inline-block;padding:8px 14px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:700;letter-spacing:.06em}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat .k{font-size:12px;font-weight:600;letter-spacing:.03em;color:var(--muted);text-transform:uppercase}
+.stat .v{font-size:32px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat .n{font-size:12.5px;color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar label{font-size:12px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;gap:4px;min-width:0}
+select,input[type=search],input[type=text],textarea{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0}
+textarea{resize:vertical;width:100%;min-height:62px}
+input[type=text]{width:100%}
+select:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.bar .grow{flex:1 1 220px}
+.bar .grow input{width:100%}
+.btn{font:inherit;font-size:13px;font-weight:600;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;cursor:pointer}
+.btn:hover{background:var(--head)}
+.btn.warn{color:var(--warn-ink);border-color:var(--warn-ink)}
+.count{font-size:12.5px;color:var(--muted)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:1080px;font-size:13px}
+th{position:sticky;top:0;text-align:left;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--chip-ink);background:var(--head);padding:11px 12px;border-bottom:1px solid var(--line)}
+td{padding:11px 12px;vertical-align:top;border-bottom:1px solid var(--line)}
+tbody tr.sub td{background:var(--head);padding:10px 12px 12px}
+tbody tr:last-child td{border-bottom:0}
+.id{font-weight:600;white-space:nowrap}
+.anon{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+.dim{color:var(--ink)}
+.dim small{display:block;color:var(--muted);font-size:11.5px}
+.empty{color:var(--muted);font-style:italic}
+.chip{display:inline-block;padding:3px 9px;border-radius:5px;font-size:11.5px;font-weight:700;letter-spacing:.03em;background:var(--chip);color:var(--chip-ink);border:1px solid var(--chip-line);white-space:nowrap}
+.chip.done{background:var(--done);color:var(--done-ink);border-color:var(--done-line)}
+.chip.hold{background:var(--hold);color:var(--hold-ink);border-color:var(--hold-line)}
+.chip.part{background:transparent;border-style:dashed}
+.stack{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.hint{font-size:11.5px;color:var(--muted);max-width:170px}
+.link{background:none;border:0;padding:0;font:inherit;font-size:12px;color:var(--accent);text-decoration:underline;cursor:pointer}
+ol.log{margin:0;padding-left:18px;font-size:12.5px;display:flex;flex-direction:column;gap:2px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.cols h3{margin:0 0 4px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.cols p{margin:0;font-size:12.5px}
+footer{font-size:12px;color:var(--muted);max-width:80ch}
+
+.appbar{background:var(--bar);color:var(--bar-ink);padding-block:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.appbar .in{max-width:1280px;margin:0 auto;min-height:64px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--display);font-size:19px;font-weight:700}
+.src{font-size:12.5px;color:var(--bar-muted)}
+.appbar .right{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.appbar .sim{background:#F2F4F7;color:#17202B}
+.stat .v{font-family:var(--display)}
+.stat[hidden]{display:none}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+.flow div{padding-top:8px;border-top:6px solid var(--accent);font-size:13px;font-weight:600}
+.flow div.off{border-top:6px dashed var(--chip-line);color:var(--muted)}
+.flow small{display:block;font-weight:400;font-size:12.5px;color:var(--muted)}
+.stats{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+@media (min-width:1000px){.stats{grid-template-columns:1fr 1fr 1fr 1.7fr}}
+.scroll{border-radius:12px}
+tbody tr[data-id]:hover td,tbody tr[data-id]:focus-within td{background:var(--sel)}
+th{text-transform:none}
+.stack .link{font-size:12px}
+@media (prefers-reduced-motion:no-preference){.chip{transition:background .15s}}
+</style>
+<div class="appbar"><div class="in">
+  <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#7FB0DE"/><path d="M8 9h12M8 14h12M8 19h7" stroke="#17202B" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>Register Uji</div>
+  <div class="right"><span class="src">Sumber data: 04_Kandidat_Uji_56</span><span class="sim">Kelompok G14 Belajar</span></div>
+</div></div>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Kelompok G14 Belajar · Testing &amp; Implementasi Sistem Informasi</div>
+      <h1>Register uji perangkat lunak</h1>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Ringkasan">
+    <div class="stat"><span class="k">Kandidat uji</span><span class="v" id="sTotal">56</span><span class="n">rencana uji dari 04_Kandidat_Uji_56</span></div>
+    <div class="stat" hidden><span class="k">Sesuai filter</span><span class="v" id="sShown">56</span><span class="n" id="sShownNote">semua kandidat ditampilkan</span></div>
+    <div class="stat"><span class="k">Hasil aktual dicatat</span><span class="v" id="sActual">0</span><span class="n">hasil dan bukti terisi; tanpa PASS/FAIL</span></div>
+    <div class="stat"><span class="k">Status HOLD</span><span class="v" id="sHold">0</span><span class="n">penanda manual, bukan lulus atau gagal</span></div>
+    <div class="stat wide"><span class="k">Alur status</span><div class="flow"><div>Kandidat<small id="fK">56 tercatat</small></div><div id="fDiv" class="off">Diuji<small id="fD">0 selesai</small></div><div class="off">Diputuskan<small>0 keputusan</small></div></div></div>
+  </section>
+
+<section class="bar" aria-label="Filter">
+    <label class="grow" for="q">Cari<input type="search" id="q" placeholder="Test ID, ID anonim, atau kata kunci"></label>
+    <label for="fDim">Dimensi<select id="fDim"></select></label>
+    <label for="fGate">Gate<select id="fGate"></select></label>
+    <label for="fStat">Status<select id="fStat">
+      <option value="">Semua status</option><option value="belum">Belum diuji</option><option value="sebagian">Bukti belum lengkap</option><option value="dicatat">Hasil dicatat</option><option value="hold">HOLD</option></select></label>
+    <button class="btn" id="reset" type="button">Atur ulang filter</button>
+  </section>
+  <div class="count" id="count" role="status"></div>
+
+  <div class="scroll">
+    <table>
+      <thead><tr>
+        <th scope="col" style="width:9%">Test ID</th>
+        <th scope="col" style="width:13%">Dimensi</th>
+        <th scope="col" style="width:20%">Skenario uji</th>
+        <th scope="col" style="width:18%">Expected result</th>
+        <th scope="col" style="width:17%">Actual result</th>
+        <th scope="col" style="width:12%">Bukti</th>
+        <th scope="col" style="width:11%">Keputusan</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <div class="bar">
+    <button class="btn warn" id="wipe" type="button">Hapus semua catatan</button>
+    <span class="count" id="wipeMsg" role="status"></span>
+  </div>
+
+  <footer>
+    Data kandidat berasal dari snapshot V7 (dataset internal UAS) dan semua statusnya BELUM DIUJI. Catatan yang Anda isi tersimpan di browser ini saja dan tidak dikirim ke server. Status BELUM DIUJI berarti belum ada hasil yang dicatat; HASIL DICATAT hanya muncul setelah Actual result dan Bukti diisi. Antarmuka ini belum diuji pada pengguna. Disusun oleh Kelompok G14 Belajar, Universitas Teknokrat Indonesia.
+  </footer>
+</div>
+
+<script type="application/json" id="data">[{"id": "TC-001", "anon": "V7R-001", "kode": "V", "dim": "Status / validasi", "gate": "Kandidat — cek keterkaitan", "masukan": "Validasi lagu lama dan masih HOLD; fitur perlu dipahami; usulan panduan dan koreksi.", "rencana": "Buat satu baris, konversi, periksa status, ubah teks, validasi ulang dan ekspor; catat transisi.", "expected": "Status mengikuti spesifikasi; perubahan yang material tidak melewati pemeriksaan manusia."}, {"id": "TC-002", "anon": "V7R-005", "kode": "W", "dim": "Timestamp / sinkronisasi", "gate": "Kandidat pengujian ulang", "masukan": "Penyelarasan lirik dengan audio serta harakat/ejaan memerlukan pemeriksaan.", "rencana": "Pilih audio/video uji dengan waktu referensi yang ditandai manual; jalankan usulan waktu; ekspor SRT; bandingkan awal dan akhir.", "expected": "Selisih per batas waktu diukur dalam detik; toleransi ditetapkan sebelum uji; tidak ada end < start."}, {"id": "TC-003", "anon": "V7R-009", "kode": "C", "dim": "Konversi / linguistik", "gate": "Kandidat pengujian ulang", "masukan": "Konversi perlu edit manual; usulan akurasi, kemudahan edit dan sinkronisasi.", "rencana": "Tetapkan kata/kalimat uji dan acuan Pegon yang disepakati; jalankan konversi; bandingkan kode Unicode dan ejaan; dokumentasikan pengecualian.", "expected": "Kesesuaian dengan aturan/acuan V7; klaim akurasi linguistik memerlukan validator manusia."}, {"id": "TC-004", "anon": "V7R-012", "kode": "M", "dim": "Media / pemuatan audio-video", "gate": "Kandidat — cek keterkaitan", "masukan": "MP4 tidak tampak pada filter bawaan; perlu All Files atau ekstraksi audio; usulan dukungan filter.", "rencana": "Uji file audio/MP4 sintetis yang diketahui valid, filter bawaan dan All Files; dokumentasikan pemuatan.", "expected": "Format yang dinyatakan didukung dapat dipilih/dimuat; format di luar cakupan ditolak dengan pesan jelas."}, {"id": "TC-005", "anon": "V7R-016", "kode": "V", "dim": "Status / validasi", "gate": "Kandidat — cek keterkaitan", "masukan": "VALID bukan jaminan kebenaran linguistik; usulan pemeriksaan ejaan berbasis kamus tervalidasi.", "rencana": "Buat satu baris, konversi, periksa status, ubah teks, validasi ulang dan ekspor; catat transisi.", "expected": "Status mengikuti spesifikasi; perubahan yang material tidak melewati pemeriksaan manusia."}, {"id": "TC-006", "anon": "V7R-023", "kode": "P", "dim": "Persistensi / proyek", "gate": "Kandidat pengujian ulang", "masukan": "Saat membuka proyek kembali harus memilih ulang audio; usulan pemulihan audio otomatis.", "rencana": "Simpan proyek kecil, tutup, buka kembali; bandingkan teks, status, waktu dan perilaku pemuatan media.", "expected": "Data proyek tetap konsisten; keterbatasan akses file lokal dijelaskan; tidak ada kehilangan data tanpa peringatan."}, {"id": "TC-007", "anon": "V7R-025", "kode": "M", "dim": "Media / pemuatan audio-video", "gate": "Kandidat — cek keterkaitan", "masukan": "MP4 tidak tampak pada filter bawaan; perlu All Files atau ekstraksi audio; usulan dukungan filter.", "rencana": "Uji file audio/MP4 sintetis yang diketahui valid, filter bawaan dan All Files; dokumentasikan pemuatan.", "expected": "Format yang dinyatakan didukung dapat dipilih/dimuat; format di luar cakupan ditolak dengan pesan jelas."}, {"id": "TC-008", "anon": "V7R-034", "kode": "U", "dim": "Usabilitas / panduan", "gate": "Kandidat pengujian ulang", "masukan": "Awalnya bingung; penyesuaian Pegon satu per satu saat edit video memakan waktu.", "rencana": "Tetapkan tugas pengguna yang sama; catat langkah, waktu, kesalahan dan bantuan untuk menyelesaikan tugas.", "expected": "Tugas dapat diselesaikan; ukur keberhasilan dan waktu dengan protokol seragam."}, {"id": "TC-009", "anon": "V7R-037", "kode": "U", "dim": "Usabilitas / panduan", "gate": "Kandidat pengujian ulang", "masukan": "Penggunaan awal membingungkan.", "rencana": "Tetapkan tugas pengguna yang sama; catat langkah, waktu, kesalahan dan bantuan untuk menyelesaikan tugas.", "expected": "Tugas dapat diselesaikan; ukur keberhasilan dan waktu dengan protokol seragam."}, {"id": "TC-010", "anon": "V7R-038", "kode": "W", "dim": "Timestamp / sinkronisasi", "gate": "Kandidat pengujian ulang", "masukan": "Waktu otomatis SRT dilaporkan tidak sesuai lagu.", "rencana": "Pilih audio/video uji dengan waktu referensi yang ditandai manual; jalankan usulan waktu; ekspor SRT; bandingkan awal dan akhir.", "expected": "Selisih per batas waktu diukur dalam detik; toleransi ditetapkan sebelum uji; tidak ada end < start."}, {"id": "TC-011", "anon": "V7R-041", "kode": "C", "dim": "Konversi / linguistik", "gate": "Kandidat — cek keterkaitan", "masukan": "Konversi kata perlu koreksi; kesulitan memahami huruf; usulan kamus dan panduan.", "rencana": "Tetapkan kata/kalimat uji dan acuan Pegon yang disepakati; jalankan konversi; bandingkan kode Unicode dan ejaan; dokumentasikan pengecualian.", "expected": "Kesesuaian dengan aturan/acuan V7; klaim akurasi linguistik memerlukan validator manusia."}, {"id": "TC-012", "anon": "V7R-042", "kode": "C", "dim": "Konversi / linguistik", "gate": "Kandidat pengujian ulang", "masukan": "Konversi dan istilah asing perlu koreksi; usulan kamus dan kemudahan edit.", "rencana": "Tetapkan kata/kalimat uji dan acuan Pegon yang disepakati; jalankan konversi; bandingkan kode Unicode dan ejaan; dokumentasikan pengecualian.", "expected": "Kesesuaian dengan aturan/acuan V7; klaim akurasi linguistik memerlukan validator manusia."}, {"id": "TC-013", "anon": "V7R-047", "kode": "V", "dim": "Status / validasi", "gate": "Kandidat — cek keterkaitan", "masukan": "VALID bukan jaminan kebenaran linguistik; usulan preview video.", "rencana": "Buat satu baris, konversi, periksa status, ubah teks, validasi ulang dan ekspor; catat transisi.", "expected": "Status mengikuti spesifikasi; perubahan yang material tidak melewati pemeriksaan manusia."}, {"id": "TC-014", "anon": "V7R-049", "kode": "C", "dim": "Konversi / linguistik", "gate": "Kandidat pengujian ulang", "masukan": "Istilah Inggris, akronim UAT/IT dan salam Arab dilaporkan kurang sesuai; perlu rujukan aturan konversi.", "rencana": "Tetapkan kata/kalimat uji dan acuan Pegon yang disepakati; jalankan konversi; bandingkan kode Unicode dan ejaan; dokumentasikan pengecualian.", "expected": "Kesesuaian dengan aturan/acuan V7; klaim akurasi linguistik memerlukan validator manusia."}, {"id": "TC-015", "anon": "V7R-053", "kode": "C", "dim": "Konversi / linguistik", "gate": "Kandidat pengujian ulang", "masukan": "Perlu periksa transliterasi, koreksi sinkronisasi, dan belajar fitur; usulan preview.", "rencana": "Tetapkan kata/kalimat uji dan acuan Pegon yang disepakati; jalankan konversi; bandingkan kode Unicode dan ejaan; dokumentasikan pengecualian.", "expected": "Kesesuaian dengan aturan/acuan V7; klaim akurasi linguistik memerlukan validator manusia."}, {"id": "TC-016", "anon": "V7R-054", "kode": "U", "dim": "Usabilitas / panduan", "gate": "Kandidat pengujian ulang", "masukan": "UX kurang ramah; usulan tampilan lebih sederhana.", "rencana": "Tetapkan tugas pengguna yang sama; catat langkah, waktu, kesalahan dan bantuan untuk menyelesaikan tugas.", "expected": "Tugas dapat diselesaikan; ukur keberhasilan dan waktu dengan protokol seragam."}, {"id": "TC-017", "anon": "V7R-059", "kode": "W", "dim": "Timestamp / sinkronisasi", "gate": "Kandidat pengujian ulang", "masukan": "Susunan subtitle tidak sesuai audio menurut pengguna.", "rencana": "Pilih audio/video uji dengan waktu referensi yang ditandai manual; jalankan usulan waktu; ekspor SRT; bandingkan awal dan akhir.", "expected": "Selisih per batas waktu diukur dalam detik; toleransi ditetapkan sebelum uji; tidak ada end < start."}, {"id": "TC-018", "anon": "V7R-061", "kode": "U", "dim": "Usabilitas / panduan", "gate": "Kandidat pengujian ulang", "masukan": "Pengeditan lama; usulan peningkatan audio untuk nada panjang, detail belum jelas.", "rencana": "Tetapkan tugas pengguna yang sama; catat langkah, waktu, kesalahan dan bantuan untuk menyelesaikan tugas.", "expected": "Tugas dapat diselesaikan; ukur keberhasilan dan waktu dengan protokol seragam."}, {"id": "TC-019", "anon": "V7R-065", "kode": "W", "dim": "Timestamp / sinkronisasi", "gate": "Kandidat pengujian ulang", "masukan": "Jeda waktu subtitle dilaporkan kurang sesuai.", "rencana": "Pilih audio/video uji dengan waktu referensi yang ditandai manual; jalankan usulan waktu; ekspor SRT; bandingkan awal dan akhir.", "expected": "Selisih per batas waktu diukur dalam detik; toleransi ditetapkan sebelum uji; tidak ada end < start."}, {"id": "TC-020", "anon": "V7R-066", "kode": "C", "dim": "Konversi / linguistik", "gate": "Kandidat pengujian ulang", "masukan": "Konversi dinilai kurang akurat; usulan perluasan kamus dan kemudahan koreksi.", "rencana": "Tetapkan kata/kalimat uji dan acuan Pegon yang disepakati; jalankan konversi; bandingkan kode Unicode dan ejaan; dokumentasikan pengecualian.", "expected": "Kesesuaian dengan aturan/acuan V7; klaim akurasi linguistik memerlukan validator manusia."}, {"id": "TC-021", "anon": "V7R-067", "kode": "W", "dim": "Timestamp / sinkronisasi", "gate": "Kandidat pengujian ulang", "masukan": "Tombol E dilaporkan mengisi akhir sekitar 4 menit; label Verse/Chorus menambah baris menjadi 75; 64 baris perlu pemeriksaan; usulan koreksi alur.", "rencana": "Pilih audio/video uji dengan waktu referensi yang ditandai manual; jalankan usulan waktu; ekspor SRT; bandingkan awal dan akhir.", "expected": "Selisih per batas waktu diukur dalam detik; toleransi ditetapkan sebelum uji; tidak ada end < start."}, {"id": "TC-022", "anon": "V7R-069", "kode": "W", "dim": "Timestamp / sinkronisasi", "gate": "Kandidat pengujian ulang", "masukan": "Waktu otomatis dilaporkan kurang presisi.", "rencana": "Pilih audio/video uji dengan waktu referensi yang ditandai manual; jalankan usulan waktu; ekspor SRT; bandingkan awal dan akhir.", "expected": "Selisih per batas waktu diukur dalam detik; toleransi ditetapkan sebelum uji; tidak ada end < start."}, {"id": "TC-023", "anon": "V7R-071", "kode": "C", "dim": "Konversi / linguistik", "gate": "Kandidat pengujian ulang", "masukan": "Istilah asing, angka, tanda baca perlu koreksi; HOLD dan waktu perlu pemeriksaan.", "rencana": "Tetapkan kata/kalimat uji dan acuan Pegon yang disepakati; jalankan konversi; bandingkan kode Unicode dan ejaan; dokumentasikan pengecualian.", "expected": "Kesesuaian dengan aturan/acuan V7; klaim akurasi linguistik memerlukan validator manusia."}, {"id": "TC-024", "anon": "V7R-076", "kode": "U", "dim": "Usabilitas / panduan", "gate": "Kandidat pengujian ulang", "masukan": "Perlu adaptasi fitur, koreksi kata Pegon dan waktu lirik.", "rencana": "Tetapkan tugas pengguna yang sama; catat langkah, waktu, kesalahan dan bantuan untuk menyelesaikan tugas.", "expected": "Tugas dapat diselesaikan; ukur keberhasilan dan waktu dengan protokol seragam."}, {"id": "TC-025", "anon": "V7R-077", "kode": "V", "dim": "Status / validasi", "gate": "Kandidat — cek keterkaitan", "masukan": "VALID tidak menjamin kebenaran linguistik; usulan pratinjau video.", "rencana": "Buat satu baris, konversi, periksa status, ubah teks, validasi ulang dan ekspor; catat transisi.", "expected": "Status mengikuti spesifikasi; perubahan yang material tidak melewati pemeriksaan manusia."}, {"id": "TC-026", "anon": "V7R-082", "kode": "S", "dim": "Segmentasi / batas input", "gate": "Kandidat pengujian ulang", "masukan": "Label Intro/Verse/Reff ikut ditransliterasi; keberatan atas aturan akhir h, kh, dan tanda baca; perlu acuan ejaan.", "rencana": "Gunakan teks pendek, panjang, dan berlabel bagian; proses dengan konfigurasi identik; cek pemisahan dan durasi blok.", "expected": "Segmentasi mengikuti kriteria yang ditetapkan; teks tidak tertukar atau hilang."}, {"id": "TC-027", "anon": "V7R-083", "kode": "W", "dim": "Timestamp / sinkronisasi", "gate": "Kandidat pengujian ulang", "masukan": "Waktu lirik harus diperiksa satu per satu; konversi perlu validasi; usulan waktu otomatis lebih akurat.", "rencana": "Pilih audio/video uji dengan waktu referensi yang ditandai manual; jalankan usulan waktu; ekspor SRT; bandingkan awal dan akhir.", "expected": "Selisih per batas waktu diukur dalam detik; toleransi ditetapkan sebelum uji; tidak ada end < start."}, {"id": "TC-028", "anon": "V7R-085", "kode": "U", "dim": "Usabilitas / panduan", "gate": "Kandidat pengujian ulang", "masukan": "Antarmuka dirasa rumit; usulan pengaturan waktu otomatis yang dapat diedit.", "rencana": "Tetapkan tugas pengguna yang sama; catat langkah, waktu, kesalahan dan bantuan untuk menyelesaikan tugas.", "expected": "Tugas dapat diselesaikan; ukur keberhasilan dan waktu dengan protokol seragam."}, {"id": "TC-029", "anon": "V7R-091", "kode": "S", "dim": "Segmentasi / batas input", "gate": "Kandidat pengujian ulang", "masukan": "Input teks dan waktu masih manual; usulan waktu awal/akhir berlanjut otomatis.", "rencana": "Gunakan teks pendek, panjang, dan berlabel bagian; proses dengan konfigurasi identik; cek pemisahan dan durasi blok.", "expected": "Segmentasi mengikuti kriteria yang ditetapkan; teks tidak tertukar atau hilang."}, {"id": "TC-030", "anon": "V7R-092", "kode": "W", "dim": "Timestamp / sinkronisasi", "gate": "Kandidat pengujian ulang", "masukan": "Menyesuaikan waktu mulai/akhir sulit.", "rencana": "Pilih audio/video uji dengan waktu referensi yang ditandai manual; jalankan usulan waktu; ekspor SRT; bandingkan awal dan akhir.", "expected": "Selisih per batas waktu diukur dalam detik; toleransi ditetapkan sebelum uji; tidak ada end < start."}, {"id": "TC-031", "anon": "V7R-094", "kode": "U", "dim": "Usabilitas / panduan", "gate": "Kandidat pengujian ulang", "masukan": "Sulit memahami konversi dan ekspor hasil.", "rencana": "Tetapkan tugas pengguna yang sama; catat langkah, waktu, kesalahan dan bantuan untuk menyelesaikan tugas.", "expected": "Tugas dapat diselesaikan; ukur keberhasilan dan waktu dengan protokol seragam."}, {"id": "TC-032", "anon": "V7R-095", "kode": "V", "dim": "Status / validasi", "gate": "Kandidat pengujian ulang", "masukan": "Kontrol HOLD/VALID kadang sulit ditekan; waktu otomatis belum sesuai.", "rencana": "Buat satu baris, konversi, periksa status, ubah teks, validasi ulang dan ekspor; catat transisi.", "expected": "Status mengikuti spesifikasi; perubahan yang material tidak melewati pemeriksaan manusia."}, {"id": "TC-033", "anon": "V7R-097", "kode": "V", "dim": "Status / validasi", "gate": "Kandidat — cek keterkaitan", "masukan": "Validasi dirasakan sulit; perlu menentukan tahapnya.", "rencana": "Buat satu baris, konversi, periksa status, ubah teks, validasi ulang dan ekspor; catat transisi.", "expected": "Status mengikuti spesifikasi; perubahan yang material tidak melewati pemeriksaan manusia."}, {"id": "TC-034", "anon": "V7R-098", "kode": "W", "dim": "Timestamp / sinkronisasi", "gate": "Kandidat pengujian ulang", "masukan": "Kesulitan menentukan awal/akhir; usulan otomatisasi yang akurat.", "rencana": "Pilih audio/video uji dengan waktu referensi yang ditandai manual; jalankan usulan waktu; ekspor SRT; bandingkan awal dan akhir.", "expected": "Selisih per batas waktu diukur dalam detik; toleransi ditetapkan sebelum uji; tidak ada end < start."}, {"id": "TC-035", "anon": "V7R-100", "kode": "V", "dim": "Status / validasi", "gate": "Kandidat pengujian ulang", "masukan": "Per baris masih HOLD; validasi manual memakan waktu; usulan validasi batch dengan pengendalian.", "rencana": "Buat satu baris, konversi, periksa status, ubah teks, validasi ulang dan ekspor; catat transisi.", "expected": "Status mengikuti spesifikasi; perubahan yang material tidak melewati pemeriksaan manusia."}, {"id": "TC-036", "anon": "V7R-101", "kode": "C", "dim": "Konversi / linguistik", "gate": "Kandidat pengujian ulang", "masukan": "Hasil alih aksara dan beberapa huruf/kata dinilai perlu koreksi.", "rencana": "Tetapkan kata/kalimat uji dan acuan Pegon yang disepakati; jalankan konversi; bandingkan kode Unicode dan ejaan; dokumentasikan pengecualian.", "expected": "Kesesuaian dengan aturan/acuan V7; klaim akurasi linguistik memerlukan validator manusia."}, {"id": "TC-037", "anon": "V7R-102", "kode": "C", "dim": "Konversi / linguistik", "gate": "Kandidat pengujian ulang", "masukan": "Penulisan Pegon dan sinkronisasi video perlu penyesuaian; usulan peningkatan ketepatan.", "rencana": "Tetapkan kata/kalimat uji dan acuan Pegon yang disepakati; jalankan konversi; bandingkan kode Unicode dan ejaan; dokumentasikan pengecualian.", "expected": "Kesesuaian dengan aturan/acuan V7; klaim akurasi linguistik memerlukan validator manusia."}, {"id": "TC-038", "anon": "V7R-104", "kode": "F", "dim": "Format / impor-ekspor / rendering", "gate": "Kandidat pengujian ulang", "masukan": "Dilaporkan perlu membuat SRT di luar aplikasi, memeriksa pepet, dan mengulang centang setelah edit; usulan pembuatan SRT dari teks, pemutar audio, simpan otomatis.", "rencana": "Buat fixture SRT/JSON valid dan tidak valid; impor/ekspor lalu bandingkan struktur dan karakter.", "expected": "File valid dapat diproses sesuai spesifikasi; data tidak rusak; input invalid diberi pesan yang jelas."}, {"id": "TC-039", "anon": "V7R-105", "kode": "W", "dim": "Timestamp / sinkronisasi", "gate": "Kandidat pengujian ulang", "masukan": "Timestamp heuristik/penandaan manual; belum ada penyelarasan suara otomatis offline menurut pengguna; aturan konversi dan validasi perlu diperiksa.", "rencana": "Pilih audio/video uji dengan waktu referensi yang ditandai manual; jalankan usulan waktu; ekspor SRT; bandingkan awal dan akhir.", "expected": "Selisih per batas waktu diukur dalam detik; toleransi ditetapkan sebelum uji; tidak ada end < start."}, {"id": "TC-040", "anon": "V7R-107", "kode": "C", "dim": "Konversi / linguistik", "gate": "Kandidat — cek keterkaitan", "masukan": "Konversi kata dan waktu subtitle perlu pemeriksaan ulang.", "rencana": "Tetapkan kata/kalimat uji dan acuan Pegon yang disepakati; jalankan konversi; bandingkan kode Unicode dan ejaan; dokumentasikan pengecualian.", "expected": "Kesesuaian dengan aturan/acuan V7; klaim akurasi linguistik memerlukan validator manusia."}, {"id": "TC-041", "anon": "V7R-108", "kode": "C", "dim": "Konversi / linguistik", "gate": "Kandidat — cek keterkaitan", "masukan": "Konversi kata perlu koreksi dan pemahaman huruf; usulan kamus dan panduan.", "rencana": "Tetapkan kata/kalimat uji dan acuan Pegon yang disepakati; jalankan konversi; bandingkan kode Unicode dan ejaan; dokumentasikan pengecualian.", "expected": "Kesesuaian dengan aturan/acuan V7; klaim akurasi linguistik memerlukan validator manusia."}, {"id": "TC-042", "anon": "V7R-109", "kode": "C", "dim": "Konversi / linguistik", "gate": "Kandidat — cek keterkaitan", "masukan": "Konversi beberapa kata perlu koreksi; waktu subtitle perlu dicocokkan dengan lagu.", "rencana": "Tetapkan kata/kalimat uji dan acuan Pegon yang disepakati; jalankan konversi; bandingkan kode Unicode dan ejaan; dokumentasikan pengecualian.", "expected": "Kesesuaian dengan aturan/acuan V7; klaim akurasi linguistik memerlukan validator manusia."}, {"id": "TC-043", "anon": "V7R-113", "kode": "V", "dim": "Status / validasi", "gate": "Kandidat — cek keterkaitan", "masukan": "Validasi lagu lama, masih HOLD; fitur perlu dipahami; usulan panduan dan koreksi.", "rencana": "Buat satu baris, konversi, periksa status, ubah teks, validasi ulang dan ekspor; catat transisi.", "expected": "Status mengikuti spesifikasi; perubahan yang material tidak melewati pemeriksaan manusia."}, {"id": "TC-044", "anon": "V7R-115", "kode": "C", "dim": "Konversi / linguistik", "gate": "Kandidat pengujian ulang", "masukan": "Konversi perlu koreksi; usulan akurasi, UI, dan panduan.", "rencana": "Tetapkan kata/kalimat uji dan acuan Pegon yang disepakati; jalankan konversi; bandingkan kode Unicode dan ejaan; dokumentasikan pengecualian.", "expected": "Kesesuaian dengan aturan/acuan V7; klaim akurasi linguistik memerlukan validator manusia."}, {"id": "TC-045", "anon": "V7R-117", "kode": "W", "dim": "Timestamp / sinkronisasi", "gate": "Kandidat pengujian ulang", "masukan": "Pengaturan waktu subtitle dilaporkan tidak sesuai tempo lagu.", "rencana": "Pilih audio/video uji dengan waktu referensi yang ditandai manual; jalankan usulan waktu; ekspor SRT; bandingkan awal dan akhir.", "expected": "Selisih per batas waktu diukur dalam detik; toleransi ditetapkan sebelum uji; tidak ada end < start."}, {"id": "TC-046", "anon": "V7R-120", "kode": "W", "dim": "Timestamp / sinkronisasi", "gate": "Kandidat pengujian ulang", "masukan": "Kesulitan menentukan awal/akhir subtitle; periksa hasil konversi dan sinkronisasi.", "rencana": "Pilih audio/video uji dengan waktu referensi yang ditandai manual; jalankan usulan waktu; ekspor SRT; bandingkan awal dan akhir.", "expected": "Selisih per batas waktu diukur dalam detik; toleransi ditetapkan sebelum uji; tidak ada end < start."}, {"id": "TC-047", "anon": "V7R-122", "kode": "V", "dim": "Status / validasi", "gate": "Kandidat pengujian ulang", "masukan": "Usulan validasi otomatis dan tampilan lebih sederhana.", "rencana": "Buat satu baris, konversi, periksa status, ubah teks, validasi ulang dan ekspor; catat transisi.", "expected": "Status mengikuti spesifikasi; perubahan yang material tidak melewati pemeriksaan manusia."}, {"id": "TC-048", "anon": "V7R-123", "kode": "W", "dim": "Timestamp / sinkronisasi", "gate": "Kandidat pengujian ulang", "masukan": "Input detik manual memakan waktu.", "rencana": "Pilih audio/video uji dengan waktu referensi yang ditandai manual; jalankan usulan waktu; ekspor SRT; bandingkan awal dan akhir.", "expected": "Selisih per batas waktu diukur dalam detik; toleransi ditetapkan sebelum uji; tidak ada end < start."}, {"id": "TC-049", "anon": "V7R-125", "kode": "W", "dim": "Timestamp / sinkronisasi", "gate": "Kandidat pengujian ulang", "masukan": "Sulit mencocokkan lirik dengan audio; unduhan MP4 dilaporkan gagal, alat penyebab belum jelas.", "rencana": "Pilih audio/video uji dengan waktu referensi yang ditandai manual; jalankan usulan waktu; ekspor SRT; bandingkan awal dan akhir.", "expected": "Selisih per batas waktu diukur dalam detik; toleransi ditetapkan sebelum uji; tidak ada end < start."}, {"id": "TC-050", "anon": "V7R-129", "kode": "W", "dim": "Timestamp / sinkronisasi", "gate": "Kandidat pengujian ulang", "masukan": "Waktu subtitle banyak baris memakan waktu; audio kadang perlu dimuat ulang agar waveform tampil.", "rencana": "Pilih audio/video uji dengan waktu referensi yang ditandai manual; jalankan usulan waktu; ekspor SRT; bandingkan awal dan akhir.", "expected": "Selisih per batas waktu diukur dalam detik; toleransi ditetapkan sebelum uji; tidak ada end < start."}, {"id": "TC-051", "anon": "V7R-130", "kode": "W", "dim": "Timestamp / sinkronisasi", "gate": "Kandidat pengujian ulang", "masukan": "Timestamp lirik perlu pemeriksaan berulang; konversi perlu validasi manual berdasarkan V7.", "rencana": "Pilih audio/video uji dengan waktu referensi yang ditandai manual; jalankan usulan waktu; ekspor SRT; bandingkan awal dan akhir.", "expected": "Selisih per batas waktu diukur dalam detik; toleransi ditetapkan sebelum uji; tidak ada end < start."}, {"id": "TC-052", "anon": "V7R-131", "kode": "C", "dim": "Konversi / linguistik", "gate": "Kandidat pengujian ulang", "masukan": "Konversi masih perlu koreksi manual; usulan peningkatan akurasi.", "rencana": "Tetapkan kata/kalimat uji dan acuan Pegon yang disepakati; jalankan konversi; bandingkan kode Unicode dan ejaan; dokumentasikan pengecualian.", "expected": "Kesesuaian dengan aturan/acuan V7; klaim akurasi linguistik memerlukan validator manusia."}, {"id": "TC-053", "anon": "V7R-133", "kode": "W", "dim": "Timestamp / sinkronisasi", "gate": "Kandidat pengujian ulang", "masukan": "Usulan waktu otomatis tidak membedakan intro/outro instrumental dan vokal; batas waktu perlu koreksi; validasi per baris dan aturan Pegon menjadi perhatian.", "rencana": "Pilih audio/video uji dengan waktu referensi yang ditandai manual; jalankan usulan waktu; ekspor SRT; bandingkan awal dan akhir.", "expected": "Selisih per batas waktu diukur dalam detik; toleransi ditetapkan sebelum uji; tidak ada end < start."}, {"id": "TC-054", "anon": "V7R-135", "kode": "C", "dim": "Konversi / linguistik", "gate": "Kandidat pengujian ulang", "masukan": "Pengguna mempertanyakan h akhir, tasydid dan vokal/diftong; usulan revisi aturan, perlu rujukan linguistik.", "rencana": "Tetapkan kata/kalimat uji dan acuan Pegon yang disepakati; jalankan konversi; bandingkan kode Unicode dan ejaan; dokumentasikan pengecualian.", "expected": "Kesesuaian dengan aturan/acuan V7; klaim akurasi linguistik memerlukan validator manusia."}, {"id": "TC-055", "anon": "V7R-142", "kode": "M", "dim": "Media / pemuatan audio-video", "gate": "Kandidat pengujian ulang", "masukan": "Pengguna melaporkan pemutar/timeline tidak tersedia di versi yang digunakan dan validasi berulang; periksa varian aplikasi.", "rencana": "Uji file audio/MP4 sintetis yang diketahui valid, filter bawaan dan All Files; dokumentasikan pemuatan.", "expected": "Format yang dinyatakan didukung dapat dipilih/dimuat; format di luar cakupan ditolak dengan pesan jelas."}, {"id": "TC-056", "anon": "V7R-144", "kode": "W", "dim": "Timestamp / sinkronisasi", "gate": "Kandidat pengujian ulang", "masukan": "Waktu otomatis dilaporkan kurang presisi terhadap audio.", "rencana": "Pilih audio/video uji dengan waktu referensi yang ditandai manual; jalankan usulan waktu; ekspor SRT; bandingkan awal dan akhir.", "expected": "Selisih per batas waktu diukur dalam detik; toleransi ditetapkan sebelum uji; tidak ada end < start."}]</script>
+<script>
+(function(){
+  var DATA=JSON.parse(document.getElementById('data').textContent);
+  var KEY='g14-register-uji-v1', state={};
+  try{var raw=localStorage.getItem(KEY); if(raw) state=JSON.parse(raw)||{};}catch(e){state={};}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+  function st(id){return state[id]||(state[id]={actual:'',bukti:'',hold:false,log:[]});}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function stamp(){return new Date().toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});}
+  function status(id){
+    var s=state[id]||{}; var a=(s.actual||'').trim(), b=(s.bukti||'').trim();
+    if(s.hold) return {k:'hold',t:'HOLD'};
+    if(a&&b) return {k:'dicatat',t:'HASIL DICATAT'};
+    if(a||b) return {k:'sebagian',t:'BUKTI BELUM LENGKAP'};
+    return {k:'belum',t:'BELUM DIUJI'};
+  }
+  function chip(id){var s=status(id);var c=s.k==='dicatat'?'chip done':s.k==='hold'?'chip hold':s.k==='sebagian'?'chip part':'chip';return '<span class="'+c+'">'+s.t+'</span>';}
+  function uniq(key){var m={};DATA.forEach(function(r){m[r[key]]=(m[r[key]]||0)+1;});return Object.keys(m).sort().map(function(k){return [k,m[k]];});}
+  function fill(sel,list,all){sel.innerHTML='<option value="">'+all+'</option>'+list.map(function(x){return '<option value="'+esc(x[0])+'">'+esc(x[0])+' ('+x[1]+')</option>';}).join('');}
+  var $=function(i){return document.getElementById(i);};
+  fill($('fDim'),uniq('dim'),'Semua dimensi'); fill($('fGate'),uniq('gate'),'Semua gate');
+  var open={};
+  function matches(r){
+    var q=$('q').value.trim().toLowerCase(), d=$('fDim').value, g=$('fGate').value, s=$('fStat').value;
+    if(d&&r.dim!==d) return false; if(g&&r.gate!==g) return false;
+    if(s&&status(r.id).k!==s) return false;
+    if(q){var h=(r.id+' '+r.anon+' '+r.dim+' '+r.masukan+' '+r.rencana+' '+r.expected).toLowerCase(); if(h.indexOf(q)<0) return false;}
+    return true;
+  }
+  function logHtml(id){var l=(state[id]&&state[id].log)||[]; if(!l.length) return '<span class="empty">Belum ada perubahan status.</span>';
+    return '<ol class="log">'+l.map(function(e){return '<li>'+esc(e)+'</li>';}).join('')+'</ol>';}
+  function rowHtml(r){
+    var s=state[r.id]||{};
+    var id=esc(r.id);
+    var main='<tr data-id="'+id+'">'+
+      '<td class="id">'+id+'<span class="anon">'+esc(r.anon)+'</span></td>'+
+      '<td class="dim">'+esc(r.dim)+'<small>'+esc(r.gate)+'</small></td>'+
+      '<td>'+esc(r.rencana)+'</td>'+
+      '<td>'+esc(r.expected)+'</td>'+
+      '<td><textarea data-f="actual" aria-label="Actual result '+id+'" placeholder="Belum diisi. Catat hanya setelah pengujian nyata.">'+esc(s.actual||'')+'</textarea></td>'+
+      '<td><input type="text" data-f="bukti" aria-label="Bukti '+id+'" placeholder="Tautan atau nama berkas" value="'+esc(s.bukti||'')+'"></td>'+
+      '<td><div class="stack"><span data-chip>'+chip(r.id)+'</span>'+
+        '<button class="link" type="button" data-act="hold">'+(s.hold?'Lepas HOLD':'Tandai HOLD')+'</button>'+
+        '<button class="link" type="button" data-act="log" aria-expanded="'+(open[r.id]?'true':'false')+'">Riwayat ('+((s.log||[]).length)+')</button></div></td></tr>';
+    var sub='';
+    if(open[r.id]) sub='<tr class="sub" data-sub="'+id+'"><td colspan="7"><div class="cols">'+
+      '<div><h3>Masukan pengguna (Q12)</h3><p>'+esc(r.masukan)+'</p></div>'+
+      '<div><h3>Riwayat status</h3><div data-log>'+logHtml(r.id)+'</div></div></div></td></tr>';
+    return main+sub;
+  }
+  function summary(){
+    var shown=DATA.filter(matches).length, actual=0, hold=0;
+    DATA.forEach(function(r){var k=status(r.id).k; if(k==='dicatat')actual++; if(k==='hold')hold++;});
+    $('sShown').textContent=shown;$('fD').textContent=actual+' selesai';$('fDiv').className=actual?'':'off'; $('sActual').textContent=actual; $('sHold').textContent=hold;
+    $('sShownNote').textContent=shown===DATA.length?'semua kandidat ditampilkan':'dari '+DATA.length+' kandidat';
+    $('count').textContent='Menampilkan '+shown+' dari '+DATA.length+' kandidat.';
+  }
+  function render(){
+    var list=DATA.filter(matches);
+    $('rows').innerHTML=list.length?list.map(rowHtml).join(''):'<tr><td colspan="7" class="empty">Tidak ada kandidat yang cocok dengan filter. Ubah atau atur ulang filter.</td></tr>';
+    summary();
+  }
+  function refreshRow(id){
+    var tr=document.querySelector('tr[data-id="'+id+'"]'); if(!tr) return;
+    tr.querySelector('[data-chip]').innerHTML=chip(id);
+    var s=state[id]||{};
+    tr.querySelector('[data-act="hold"]').textContent=s.hold?'Lepas HOLD':'Tandai HOLD';
+    tr.querySelector('[data-act="log"]').textContent='Riwayat ('+((s.log||[]).length)+')';
+    var sub=document.querySelector('tr[data-sub="'+id+'"] [data-log]'); if(sub) sub.innerHTML=logHtml(id);
+    summary();
+  }
+  function addLog(id,msg){var s=st(id); s.log.push(stamp()+' · '+msg);}
+  $('rows').addEventListener('change',function(e){
+    var el=e.target, tr=el.closest('tr[data-id]'); if(!tr||!el.dataset.f) return;
+    var id=tr.dataset.id, s=st(id), f=el.dataset.f, before=status(id).t, v=el.value;
+    var had=(s[f]||'').trim(); s[f]=v;
+    var label=f==='actual'?'Actual result':'Bukti';
+    if(!had&&v.trim()) addLog(id,label+' diisi');
+    else if(had&&!v.trim()) addLog(id,label+' dikosongkan');
+    else if(had!==v.trim()) addLog(id,label+' diubah');
+    var after=status(id).t; if(after!==before) addLog(id,'Status: '+before+' → '+after);
+    save(); refreshRow(id);
+  });
+  $('rows').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-act]'); if(!b) return;
+    var tr=b.closest('tr[data-id]'), id=tr.dataset.id;
+    if(b.dataset.act==='hold'){
+      var s=st(id), before=status(id).t; s.hold=!s.hold; var after=status(id).t;
+      addLog(id,'Status: '+before+' → '+after); save(); refreshRow(id);
+      if($('fStat').value) render();
+    } else {
+      open[id]=!open[id]; var cur=tr; var next=tr.nextElementSibling;
+      var r=DATA.filter(function(x){return x.id===id;})[0];
+      var tmp=document.createElement('tbody'); tmp.innerHTML=rowHtml(r);
+      var nodes=Array.prototype.slice.call(tmp.children);
+      if(next&&next.dataset.sub===id) next.remove();
+      cur.replaceWith.apply(cur,nodes);
+      var nb=document.querySelector('tr[data-id="'+id+'"] [data-act="log"]'); if(nb) nb.focus();
+    }
+  });
+  ['q','fDim','fGate','fStat'].forEach(function(i){$(i).addEventListener(i==='q'?'input':'change',render);});
+  $('reset').addEventListener('click',function(){$('q').value='';$('fDim').value='';$('fGate').value='';$('fStat').value='';render();});
+  var armed=false;
+  $('wipe').addEventListener('click',function(){
+    if(!armed){armed=true;$('wipe').textContent='Klik lagi untuk menghapus semua catatan';$('wipeMsg').textContent='Seluruh isian actual, bukti, HOLD, dan riwayat akan dihapus.';
+      setTimeout(function(){armed=false;$('wipe').textContent='Hapus semua catatan';$('wipeMsg').textContent='';},5000);return;}
+    state={};open={};save();armed=false;$('wipe').textContent='Hapus semua catatan';$('wipeMsg').textContent='Catatan dihapus.';render();
+  });
+  render();
+})();
+</script>
